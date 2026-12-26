@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SupportSphere AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav>
+    <div class="brand">✦ SupportSphere</div>
+    <div><a href="#services">Services</a><a href="/admin">Admin</a></div>
+</nav>
+
+<section class="hero">
+    <span class="tag">SMART CUSTOMER SUPPORT PLATFORM</span>
+    <h1>Support that makes<br><span>every customer happy.</span></h1>
+    <p>Track orders, get instant assistance and manage your support requests in one place.</p>
+    <a href="#services" class="btn">Explore Services →</a>
+</section>
+
+<section class="stats">
+    <div><h2>{{ orders }}</h2><p>Total Orders</p></div>
+    <div><h2>{{ complaints }}</h2><p>Total Complaints</p></div>
+    <div><h2>{{ pending }}</h2><p>Pending Requests</p></div>
+</section>
+
+<section id="services">
+<h2 class="section-title">How can we help you?</h2>
+<div class="grid">
+    <div class="card">
+        <div class="emoji">🤖</div>
+        <h3>AI Support Assistant</h3>
+        <p>Get instant answers to common questions.</p>
+        <input id="msg" placeholder="Type your question...">
+        <button onclick="chat()">Send Message</button>
+        <p id="reply" class="result"></p>
+    </div>
+
+    <div class="card">
+        <div class="emoji">📦</div>
+        <h3>Order Tracking</h3>
+        <p>Check your order status instantly.</p>
+        <input id="oid" placeholder="Example: ORD101">
+        <button onclick="trackOrder()">Track Order</button>
+        <p id="tracking" class="result"></p>
+    </div>
+
+    <div class="card">
+        <div class="emoji">💬</div>
+        <h3>Register Complaint</h3>
+        <p>Tell us your issue. We are here to help.</p>
+        <input id="name" placeholder="Your Name">
+        <input id="email" type="email" placeholder="Your Email">
+        <textarea id="message" placeholder="Describe your issue"></textarea>
+        <button onclick="submitComplaint()">Submit Complaint</button>
+        <p id="complaintResult" class="result"></p>
+    </div>
+</div>
+</section>
+
+<footer>© 2026 SupportSphere AI | Customer Support Platform</footer>
+
+<script>
+async function chat(){
+    const message = document.getElementById('msg').value.trim();
+    if(!message) return;
+    const r = await fetch('/chat',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message})
+    });
+    const d = await r.json();
+    document.getElementById('reply').innerText=d.reply;
+}
+
+async function trackOrder(){
+    const id = document.getElementById('oid').value.trim();
+    if(!id) return;
+    const r = await fetch('/track/'+encodeURIComponent(id));
+    const d = await r.json();
+    document.getElementById('tracking').innerText =
+        r.ok ? `Product: ${d.product} | Status: ${d.status}` : d.error;
+}
+
+async function submitComplaint(){
+    const data = {
+        name:document.getElementById('name').value.trim(),
+        email:document.getElementById('email').value.trim(),
+        message:document.getElementById('message').value.trim()
+    };
+    const r = await fetch('/complaint',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(data)
+    });
+    const d = await r.json();
+    document.getElementById('complaintResult').innerText=d.message;
+    if(r.ok){
+        document.getElementById('name').value='';
+        document.getElementById('email').value='';
+        document.getElementById('message').value='';
+    }
+}
+</script>
+</body>
+</html>

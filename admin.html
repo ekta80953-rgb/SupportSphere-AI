@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SupportSphere Admin</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<nav><div class="brand">✦ SupportSphere Admin</div><a href="/">Home</a></nav>
+<main class="admin">
+<h1>Complaint Management</h1>
+<p>Customer support requests</p>
+{% if complaints %}
+<table>
+<tr><th>ID</th><th>Name</th><th>Email</th><th>Message</th><th>Status</th></tr>
+{% for c in complaints %}
+<tr>
+<td>{{c[0]}}</td><td>{{c[1]}}</td><td>{{c[2]}}</td>
+<td>{{c[3]}}</td><td>{{c[4]}}</td>
+</tr>
+{% endfor %}
+</table>
+{% else %}
+<p>No complaints registered yet.</p>
+{% endif %}
+</main>
+</body>
+</html>
